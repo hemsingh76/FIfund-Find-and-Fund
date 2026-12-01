@@ -1,6 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
-import '../services/auth_service.dart';
+import '../custom_widgets/creator_widgets.dart';
+import '../custom_widgets/project_images.dart';
+import '../services/project_service.dart';
 
 class dashboard extends StatefulWidget {
   const dashboard({super.key});
@@ -10,157 +14,189 @@ class dashboard extends StatefulWidget {
 }
 
 class _dashboardState extends State<dashboard> {
-  String selectedOption = "";
+  final List<String> categories = ['All', 'Games', 'Comics', 'Animation'];
+  String selectedOption = "All";
+  String searchQuery = "";
+  final ProjectService _projectService = ProjectService();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout),
-            // The router redirects to the login page after sign-out.
-            onPressed: () => AuthService().logout(),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Explore')),
       body: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Expanded(
             child: Container(
-              padding: EdgeInsets.all(10),
-              margin: EdgeInsets.all(10),
-              child:
-              Column(
+              padding: const EdgeInsets.all(10),
+              margin: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextField(
-                    decoration: InputDecoration(
+                    onChanged: (v) =>
+                        setState(() => searchQuery = v.trim().toLowerCase()),
+                    decoration: const InputDecoration(
                       labelText: 'Search',
                       hintText: 'Search',
                       prefixIcon: Icon(Icons.search),
                       border: OutlineInputBorder(),
                     ),
-            
-                    ),
-            
-                      Text("Explore Projects", style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold ), textAlign: TextAlign.left),
-            
-                      SizedBox(height: 10),
-            
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Wrap(
-                          spacing: 10,
-                          children: [
-                              ChoiceChip(
-                                label: Text("All"),
-                                selected: selectedOption == "All",
-                                onSelected: (bool selected) {
-                                  setState(() {
-                                    // selectedOption = selected ? "All" : ""; // selecting and deselecting
-                                    selectedOption = "All";
-                                  });
-                                },
-                                selectedColor: Colors.green,
-                              ),
-                              ChoiceChip(
-                              label: Text("Games"),
-                              selected: selectedOption == "Games",
-                              onSelected: (bool selected) {
-                                setState(() {
-                                  selectedOption = "Games";
-                                });
-                              },
-                              selectedColor: Colors.green,
-                            ),
-                              ChoiceChip(
-                              label: Text("Comics"),
-                              selected: selectedOption == "Comics",
-                              onSelected: (bool selected) {
-                                setState(() {
-                                  selectedOption = "Comics";
-                                });
-                              },
-                              selectedColor: Colors.green,
-                            ),
-                              ChoiceChip(
-                              label: Text("Animation"),
-                              selected: selectedOption == "Animation",
-                              onSelected: (bool selected) {
-                                setState(() {
-                                  selectedOption = "Animation";
-                                });
-                              },
-                              selectedColor: Colors.green,
-                            ),
-                            ],
-                        ),
-                      ),
-            
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.vertical,
-                          child: Column(
-                            children: [
-                              Card(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: Container(
-                                    padding: EdgeInsets.all(10),
-                                    child:
-                                      Column(
-                                        children: [
-                                          ClipRRect(
-                                            borderRadius: BorderRadius.circular(20),
-                                            child: Image.network(
-                                                "https://img.itch.zone/aW1nLzMyMDQyNDQ0LnBuZw==/315x250%23c/HCiism.png",
-                                                fit: BoxFit.cover),
-                                          ),
-                                          Text("IdleCraft", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                                          Text("\$2500 raised"),
-                                        ],
-                                      ),
-                                ),
-                                                        ),
-                              ),
-                                    
-                              SizedBox(height: 10),
-                                    
-                              Card(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(20),
-                                  child: Container(
-                                    padding: EdgeInsets.all(10),
-                                    child:
-                                    Column(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(20),
-                                          child: Image.network(
-                                              "https://img.itch.zone/aW1nLzMyMDQyNDQ0LnBuZw==/315x250%23c/HCiism.png",
-                                              fit: BoxFit.cover),
-                                        ),
-                                        Text("IdleCraft", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                                        Text("\$2500 raised"),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  const Text(
+                    "Explore Projects",
+                    style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: categories
+                          .map(
+                            (c) => Padding(
+                          padding: const EdgeInsets.only(right: 10),
+                          child: ChoiceChip(
+                            label: Text(c),
+                            selected: selectedOption == c,
+                            onSelected: (_) =>
+                                setState(() => selectedOption = c),
+                            selectedColor: Colors.green,
                           ),
                         ),
-                      ),
-            
+                      )
+                          .toList(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Expanded(
+                    child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                      stream: _projectService.projectsStream(),
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(child: Text('Error: ${snapshot.error}'));
+                        }
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                              child: CircularProgressIndicator());
+                        }
+
+                        final docs = snapshot.data!.docs.where((d) {
+                          final data = d.data();
+                          final matchesCategory = selectedOption == "All" ||
+                              data['category'] == selectedOption;
+                          final matchesSearch = searchQuery.isEmpty ||
+                              (data['title'] ?? '')
+                                  .toString()
+                                  .toLowerCase()
+                                  .contains(searchQuery);
+                          return matchesCategory && matchesSearch;
+                        }).toList();
+
+                        if (docs.isEmpty) {
+                          return const Center(child: Text('No projects found.'));
+                        }
+
+                        return ListView.separated(
+                          itemCount: docs.length,
+                          separatorBuilder: (_, __) =>
+                          const SizedBox(height: 10),
+                          itemBuilder: (context, i) => ProjectCard(
+                            id: docs[i].id,
+                            data: docs[i].data(),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ],
               ),
-            
             ),
-          )
+          ),
         ],
       ),
+    );
+  }
+}
 
+class ProjectCard extends StatelessWidget {
+  final String id;
+  final Map<String, dynamic> data;
+  const ProjectCard({super.key, required this.id, required this.data});
+
+  String _daysLeft() {
+    final ends = data['endsAt'];
+    if (ends is! Timestamp) return '${data['durationDays'] ?? '-'} days';
+    final left = ends.toDate().difference(DateTime.now()).inDays;
+    return left < 0 ? 'Ended' : '$left days left';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final goal = (data['goal'] ?? 0).toDouble();
+    final raised = (data['raised'] ?? 0).toDouble();
+    final progress = goal > 0 ? (raised / goal).clamp(0.0, 1.0) : 0.0;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/project/$id'),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ProjectImage(url: data['imageUrl'], height: 140),
+              const SizedBox(height: 10),
+              Text(
+                data['title'] ?? '',
+                style:
+                const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                data['category'] ?? '',
+                style: TextStyle(color: Colors.grey.shade700),
+              ),
+              const SizedBox(height: 2),
+              CreatorName(
+                uid: data['ownerId'],
+                fallbackName: (data['ownerName'] ?? '').toString(),
+                prefix: 'by ',
+                style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                data['description'] ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 10),
+              LinearProgressIndicator(value: progress, minHeight: 8),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Rs ${raised.toStringAsFixed(0)} raised of Rs ${goal.toStringAsFixed(0)}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(_daysLeft()),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
