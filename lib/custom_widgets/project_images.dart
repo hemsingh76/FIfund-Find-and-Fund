@@ -3,16 +3,22 @@ import 'package:flutter/material.dart';
 class ProjectImage extends StatelessWidget {
   final String? url;
   final double height;
-  const ProjectImage({super.key, required this.url, required this.height});
+  final double radius;
+  const ProjectImage({
+    super.key,
+    required this.url,
+    required this.height,
+    this.radius = 16,
+  });
 
   Widget _placeholder() => Container(
     height: height,
     width: double.infinity,
     decoration: BoxDecoration(
-      color: Colors.grey.shade300,
-      borderRadius: BorderRadius.circular(12),
+      color: const Color(0xFFCFD0F5),
+      borderRadius: BorderRadius.circular(radius),
     ),
-    child: const Icon(Icons.image_outlined, size: 40),
+    child: const Icon(Icons.image_outlined, size: 40, color: Color(0xFF8A8CB5)),
   );
 
   @override
@@ -20,7 +26,7 @@ class ProjectImage extends StatelessWidget {
     if (url == null || url!.isEmpty) return _placeholder();
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(radius),
       child: Image.network(
         url!,
         height: height,

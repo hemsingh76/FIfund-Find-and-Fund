@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-//custom textfield widget
+// Pill-shaped text field. The look (fill colour, rounded corners) comes from
+// AppTheme's inputDecorationTheme.
 Widget customTextField(
   TextEditingController controller,
   String label,
@@ -13,10 +14,8 @@ Widget customTextField(
     obscureText: obscure,
     keyboardType: keyboardType,
     decoration: InputDecoration(
-      labelText: label,
       hintText: label,
       prefixIcon: Icon(icon),
-      border: const OutlineInputBorder(),
     ),
   );
 }

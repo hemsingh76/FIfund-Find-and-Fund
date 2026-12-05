@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/project_service.dart';
+import '../theme/app_theme.dart';
 
 class createPage extends StatefulWidget {
   const createPage({super.key});
@@ -66,7 +67,7 @@ class _createPageState extends State<createPage> {
       return;
     }
 
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).unfocus(); // removes on screen keyboard
     setState(() => _loading = true);
 
     // 1) upload the image first (optional)
@@ -109,183 +110,188 @@ class _createPageState extends State<createPage> {
     });
   }
 
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(left: 6, bottom: 6),
+        child: Text(
+          text,
+          style: const TextStyle(
+              color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Create Project')),
       body: SingleChildScrollView(
-        scrollDirection: Axis.vertical,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              margin: const EdgeInsets.all(10),
-              child: Column(
+        padding: const EdgeInsets.all(16),
+        child: Container(
+          padding: const EdgeInsets.all(22),
+          decoration: AppTheme.slatePanel,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: const [
+                  Flexible(
+                    child: Text(
+                      'START A CAMPAIGN',
+                      style: TextStyle(
+                          fontSize: 24,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900),
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Icon(Icons.rocket_launch, size: 36, color: Colors.white),
+                ],
+              ),
+              const SizedBox(height: 22),
+
+              _label('Project title'),
+              TextField(
+                controller: titleController,
+                decoration: const InputDecoration(hintText: 'Name your project'),
+              ),
+              const SizedBox(height: 18),
+
+              _label('Category'),
+              DropdownButtonFormField<String>(
+                initialValue: selectedCategory,
+                dropdownColor: AppTheme.appBar,
+                borderRadius: BorderRadius.circular(20),
+                icon: const Icon(Icons.keyboard_arrow_down,
+                    color: AppTheme.navy),
+                items: categories
+                    .map((c) => DropdownMenuItem(value: c, child: Text(c)))
+                    .toList(),
+                onChanged: (value) {
+                  setState(() => selectedCategory = value!);
+                },
+              ),
+              const SizedBox(height: 18),
+
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Text(
-                        "START A CAMPAIGN",
-                        style: TextStyle(
-                            fontSize: 25,
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      Icon(Icons.rocket_launch, size: 40, color: Colors.black),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-
-                  TextField(
-                    controller: titleController,
-                    decoration: InputDecoration(
-                      labelText: 'Project Title',
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  DropdownButtonFormField<String>(
-                    value: selectedCategory,
-                    decoration: InputDecoration(
-                      labelText: 'Category',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    items: categories
-                        .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                        .toList(),
-                    onChanged: (value) {
-                      setState(() => selectedCategory = value!);
-                    },
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('(Rs) Funding goal'),
+                        TextField(
                           controller: goalController,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
                           inputFormatters: [
                             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
                           ],
-                          decoration: InputDecoration(
-                            labelText: '(Rs) Funding Goal',
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
+                          decoration: const InputDecoration(hintText: '50000'),
                         ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: TextField(
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('Duration (days)'),
+                        TextField(
                           controller: durationController,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          decoration: InputDecoration(
-                            labelText: 'Duration (Days)',
-                            floatingLabelBehavior: FloatingLabelBehavior.always,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
+                          decoration: const InputDecoration(hintText: '30'),
                         ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  TextField(
-                    controller: descriptionController,
-                    minLines: 5,
-                    maxLines: 8,
-                    keyboardType: TextInputType.multiline,
-                    decoration: InputDecoration(
-                      labelText: 'Description',
-                      hintText: 'Provide project description..',
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      alignLabelWithHint: true,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  // image picker box
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: _loading ? null : _pickImage,
-                    child: Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey, width: 1.5),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: pickedBytes == null
-                          ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.cloud_upload, size: 40),
-                            SizedBox(height: 8),
-                            Text('[+Upload Image]'),
-                          ],
-                        ),
-                      )
-                          : ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.memory(
-                          pickedBytes!,
-                          height: 180,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  ElevatedButton(
-                    onPressed: _loading ? null : _publishProject,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
-                    ),
-                    child: _loading
-                        ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.white),
-                    )
-                        : const Text(
-                      'Publish Project',
-                      style: TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+
+              _label('Description'),
+              TextField(
+                controller: descriptionController,
+                minLines: 5,
+                maxLines: 8,
+                keyboardType: TextInputType.multiline,
+                decoration: InputDecoration(
+                  hintText: 'Provide project description..',
+                  alignLabelWithHint: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide:
+                        const BorderSide(color: AppTheme.green, width: 2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+
+              _label('Cover image'),
+              InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: _loading ? null : _pickImage,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppTheme.field.withValues(alpha: 0.18),
+                    border: Border.all(color: Colors.white54, width: 1.5),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: pickedBytes == null
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 26),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.cloud_upload_outlined,
+                                  size: 40, color: Colors.white),
+                              SizedBox(height: 8),
+                              Text('[+ Upload image]',
+                                  style: TextStyle(color: Colors.white)),
+                            ],
+                          ),
+                        )
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: Image.memory(
+                            pickedBytes!,
+                            height: 190,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              ElevatedButton(
+                onPressed: _loading ? null : _publishProject,
+                child: _loading
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Text('Publish Project',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w900)),
+              ),
+            ],
+          ),
         ),
       ),
     );

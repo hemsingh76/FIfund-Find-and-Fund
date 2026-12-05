@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:fifund/routes/router.dart';
+import 'package:fifund/theme/app_theme.dart';
 
 import 'firebase_options.dart';
 
@@ -24,6 +25,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'FiFund',
+      theme: AppTheme.light,
       routerConfig: router,
 
     );

@@ -17,6 +17,7 @@ import '../pages/adminPage.dart';
 import '../pages/editProfilePage.dart';
 import '../pages/creatorProfilePage.dart';
 import '../pages/verificationPage.dart';
+import '../services/auth_service.dart';
 
 /// Makes GoRouter re-run `redirect` whenever the auth state changes.
 class _AuthRefresh extends ChangeNotifier {
@@ -37,13 +38,26 @@ class _AuthRefresh extends ChangeNotifier {
 final GoRouter router = GoRouter(
   initialLocation: '/loginPage',
   refreshListenable: _AuthRefresh(FirebaseAuth.instance.authStateChanges()),
-  redirect: (context, state) {
+  redirect: (context, state) async {
     final loggedIn = FirebaseAuth.instance.currentUser != null;
     final loc = state.matchedLocation;
     final onAuthPage = loc == '/loginPage' || loc == '/registerPage';
 
-    if (!loggedIn && !onAuthPage) return '/loginPage'; // must log in first
-    if (loggedIn && onAuthPage) return '/dashboard'; // already logged in
+    if (!loggedIn) return onAuthPage ? null : '/loginPage'; // must log in first
+
+    // Admins live in their own dashboard, everyone else in the user app.
+    final roleDecides = onAuthPage || loc == '/dashboard' || loc == '/admin';
+    if (!roleDecides) return null;
+
+    var admin = false;
+    try {
+      admin = await AuthService().isAdmin();
+    } catch (_) {
+      admin = false; // if the check fails, treat as a normal user
+    }
+
+    if (admin) return loc == '/admin' ? null : '/admin';
+    if (onAuthPage || loc == '/admin') return '/dashboard';
     return null;
   },
   routes: [

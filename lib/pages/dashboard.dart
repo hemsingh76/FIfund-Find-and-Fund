@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../custom_widgets/creator_widgets.dart';
 import '../custom_widgets/project_images.dart';
 import '../services/project_service.dart';
+import '../theme/app_theme.dart';
 
 class dashboard extends StatefulWidget {
   const dashboard({super.key});
@@ -23,57 +24,54 @@ class _dashboardState extends State<dashboard> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Explore')),
-      body: Column(
-        children: [
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              margin: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(
-                    onChanged: (v) =>
-                        setState(() => searchQuery = v.trim().toLowerCase()),
-                    decoration: const InputDecoration(
-                      labelText: 'Search',
-                      hintText: 'Search',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  const Text(
-                    "Explore Projects",
-                    style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: categories
-                          .map(
-                            (c) => Padding(
-                          padding: const EdgeInsets.only(right: 10),
-                          child: ChoiceChip(
-                            label: Text(c),
-                            selected: selectedOption == c,
-                            onSelected: (_) =>
-                                setState(() => selectedOption = c),
-                            selectedColor: Colors.green,
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              onChanged: (v) =>
+                  setState(() => searchQuery = v.trim().toLowerCase()),
+              decoration: const InputDecoration(
+                hintText: 'Search projects',
+                prefixIcon: Icon(Icons.search),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'Explore Projects',
+              style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  color: AppTheme.navy),
+            ),
+            const SizedBox(height: 10),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: categories
+                    .map(
+                      (c) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(c),
+                          selected: selectedOption == c,
+                          showCheckmark: false,
+                          labelStyle: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: selectedOption == c
+                                ? Colors.white
+                                : AppTheme.navy,
                           ),
+                          onSelected: (_) =>
+                              setState(() => selectedOption = c),
                         ),
-                      )
-                          .toList(),
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            const SizedBox(height: 12),
                   Expanded(
                     child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                       stream: _projectService.projectsStream(),
@@ -105,8 +103,9 @@ class _dashboardState extends State<dashboard> {
 
                         return ListView.separated(
                           itemCount: docs.length,
+                          padding: const EdgeInsets.only(bottom: 12),
                           separatorBuilder: (_, __) =>
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 14),
                           itemBuilder: (context, i) => ProjectCard(
                             id: docs[i].id,
                             data: docs[i].data(),
@@ -115,11 +114,8 @@ class _dashboardState extends State<dashboard> {
                       },
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -147,54 +143,86 @@ class ProjectCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push('/project/$id'),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ProjectImage(url: data['imageUrl'], height: 140),
-              const SizedBox(height: 10),
-              Text(
-                data['title'] ?? '',
-                style:
-                const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                data['category'] ?? '',
-                style: TextStyle(color: Colors.grey.shade700),
-              ),
-              const SizedBox(height: 2),
-              CreatorName(
-                uid: data['ownerId'],
-                fallbackName: (data['ownerName'] ?? '').toString(),
-                prefix: 'by ',
-                style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                data['description'] ?? '',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 10),
-              LinearProgressIndicator(value: progress, minHeight: 8),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                ProjectImage(url: data['imageUrl'], height: 170, radius: 0),
+                Positioned(
+                  left: 12,
+                  top: 12,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: AppTheme.card,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     child: Text(
-                      'Rs ${raised.toStringAsFixed(0)} raised of Rs ${goal.toStringAsFixed(0)}',
-                      overflow: TextOverflow.ellipsis,
+                      (data['category'] ?? '').toString(),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(_daysLeft()),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data['title'] ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 2),
+                  CreatorName(
+                    uid: data['ownerId'],
+                    fallbackName: (data['ownerName'] ?? '').toString(),
+                    prefix: 'by ',
+                    style: const TextStyle(color: AppTheme.hint, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    data['description'] ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: AppTheme.navy.withValues(alpha: 0.75)),
+                  ),
+                  const SizedBox(height: 14),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(value: progress, minHeight: 8),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Rs ${raised.toStringAsFixed(0)} of Rs ${goal.toStringAsFixed(0)}',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(_daysLeft(),
+                          style: const TextStyle(
+                              color: AppTheme.greenDark,
+                              fontWeight: FontWeight.w700)),
+                    ],
+                  ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

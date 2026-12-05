@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../custom_widgets/auth_card.dart';
 import '../custom_widgets/custom_textField.dart';
 import '../services/auth_service.dart';
 
@@ -24,90 +25,59 @@ class _loginPageState extends State<loginPage> {
     super.dispose();
   }
 
+  Future<void> _onLogin() async {
+    setState(() => _loading = true);
+    final error = await _authService.login(
+      emailController.text,
+      passwordController.text,
+    );
+    if (!mounted) return;
+    setState(() => _loading = false);
+
+    // On success the router redirects to /dashboard.
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Container(
-          padding: EdgeInsets.all(20),
-          margin: EdgeInsets.all(20),
-          color: Color(0xFF6C708F),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                "LOGIN",
-                style: TextStyle(fontSize: 30, color: Colors.white),
-              ),
-
-              SizedBox(height: 20),
-
-              customTextField(emailController, 'Email', Icons.email,
-                  keyboardType: TextInputType.emailAddress),
-
-              SizedBox(height: 15),
-
-              customTextField(passwordController, 'Password', Icons.lock, obscure: true),
-
-              SizedBox(height: 20),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.greenAccent,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: _loading
-                        ? null
-                        : () async {
-                            setState(() => _loading = true);
-                            final error = await _authService.login(
-                              emailController.text,
-                              passwordController.text,
-                            );
-                            if (!mounted) return;
-                            setState(() => _loading = false);
-
-                            // On success the router redirects to /dashboard.
-                            if (error != null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(error)),
-                              );
-                            }
-                          },
-                    child: _loading
-                        ? const SizedBox(
-                            height: 18,
-                            width: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text("Login"),
-                  ),
-
-                  Container(
-                      margin: EdgeInsets.all(20),
-                      child: Text("Or", style: TextStyle(fontSize: 18))
-                  ),
-
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.greenAccent,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {
-                      context.go('/registerPage');
-                    },
-                    child: Text("Register!"),
-                  ),
-
-                ],
-              ),
-            ],
-          ),
+    return AuthCard(
+      title: 'Welcome back',
+      subtitle: 'Log in to keep backing great projects',
+      children: [
+        customTextField(emailController, 'Email', Icons.email_outlined,
+            keyboardType: TextInputType.emailAddress),
+        const SizedBox(height: 14),
+        customTextField(passwordController, 'Password', Icons.lock_outline,
+            obscure: true),
+        const SizedBox(height: 22),
+        ElevatedButton(
+          onPressed: _loading ? null : _onLogin,
+          child: _loading
+              ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
+                )
+              : const Text('Login'),
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('New here?', style: TextStyle(color: Colors.white70)),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              onPressed: () => context.go('/registerPage'),
+              child: const Text('Register!'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -79,7 +79,7 @@ class ProjectService {
         'durationDays': durationDays,
         'description': description,
         'imageUrl': imageUrl,
-        'fundingStatus': 'active',     // admin can change this to 'paused'
+        'fundingStatus': 'active',     // admin can change this
         'hasPendingReview': false,     // true while a milestone awaits review
         'ownerId': user.uid,
         'ownerName': user.displayName ?? '',
@@ -123,15 +123,21 @@ class ProjectService {
     }
   }
 
+  /// Saves a pledge AFTER the money was paid through eSewa and verified.
+  /// The pledge document id is the payment's unique id, so the same payment
+  /// can never be counted twice (calling this again is safe).
   /// Returns null on success, or an error message.
-  Future<String?> pledge({
+  Future<String?> recordPledge({
     required String projectId,
     required double amount,
+    required String transactionUuid,
+    required String transactionCode,
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return 'You must be logged in.';
 
     final ref = _projects.doc(projectId);
+    final pledgeRef = ref.collection('pledges').doc(transactionUuid);
     String? problem;
 
     try {
@@ -157,15 +163,23 @@ class ProjectService {
           return;
         }
 
-        tx.set(ref.collection('pledges').doc(), {
+        // already saved earlier (for example a retry)? then there is nothing to do
+        final existing = await tx.get(pledgeRef);
+        if (existing.exists) return;
+
+        tx.set(pledgeRef, {
           'userId': user.uid,
           'userName': user.displayName ?? '',
           'amount': amount,
+          'method': 'esewa',
+          'transactionUuid': transactionUuid,
+          'transactionCode': transactionCode,
           'createdAt': FieldValue.serverTimestamp(),
         });
         tx.update(ref, {
           'raised': FieldValue.increment(amount),
           'backerIds': FieldValue.arrayUnion([user.uid]),
+          'lastPledgeId': transactionUuid,
         });
       });
       return problem;

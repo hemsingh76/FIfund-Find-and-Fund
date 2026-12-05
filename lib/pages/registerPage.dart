@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../custom_widgets/auth_card.dart';
 import '../custom_widgets/custom_textField.dart';
 import '../services/auth_service.dart';
 
@@ -67,71 +68,59 @@ class _registerPageState extends State<registerPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          child: Container(
-            padding: const EdgeInsets.all(20),
-            margin: const EdgeInsets.all(20),
-            color: const Color(0xFF6C708F),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  "REGISTER",
-                  style: TextStyle(fontSize: 30, color: Colors.white),
-                ),
-                const SizedBox(height: 20),
-                customTextField(firstNameController, 'First Name', Icons.person),
-                const SizedBox(height: 15),
-                customTextField(lastNameController, 'Last Name', Icons.person_2),
-                const SizedBox(height: 15),
-                customTextField(emailController, 'Email', Icons.email,
-                    keyboardType: TextInputType.emailAddress),
-                const SizedBox(height: 15),
-                customTextField(passwordController, 'Password', Icons.lock,
-                    obscure: true),
-                const SizedBox(height: 15),
-                customTextField(
-                    confirmController, 'Confirm Password', Icons.lock,
-                    obscure: true),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.greenAccent,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: _loading ? null : _onRegister,
-                      child: _loading
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text("Register"),
-                    ),
-                    Container(
-                      margin: const EdgeInsets.all(20),
-                      child: const Text("Or", style: TextStyle(fontSize: 18)),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.greenAccent,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () => context.go('/loginPage'),
-                      child: const Text("Login"),
-                    ),
-                  ],
-                ),
-              ],
+    return AuthCard(
+      title: 'Create account',
+      subtitle: 'Start a campaign or back one',
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: customTextField(
+                  firstNameController, 'First name', Icons.person_outline),
             ),
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: customTextField(
+                  lastNameController, 'Last name', Icons.person_outline),
+            ),
+          ],
         ),
-      ),
+        const SizedBox(height: 14),
+        customTextField(emailController, 'Email', Icons.email_outlined,
+            keyboardType: TextInputType.emailAddress),
+        const SizedBox(height: 14),
+        customTextField(passwordController, 'Password', Icons.lock_outline,
+            obscure: true),
+        const SizedBox(height: 14),
+        customTextField(
+            confirmController, 'Confirm password', Icons.lock_outline,
+            obscure: true),
+        const SizedBox(height: 22),
+        ElevatedButton(
+          onPressed: _loading ? null : _onRegister,
+          child: _loading
+              ? const SizedBox(
+                  height: 22,
+                  width: 22,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2, color: Colors.white),
+                )
+              : const Text('Register'),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('Already a member?',
+                style: TextStyle(color: Colors.white70)),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              onPressed: () => context.go('/loginPage'),
+              child: const Text('Login'),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

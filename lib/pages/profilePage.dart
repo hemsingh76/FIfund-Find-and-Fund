@@ -6,6 +6,7 @@ import '../custom_widgets/creator_widgets.dart';
 import '../services/auth_service.dart';
 import '../services/project_service.dart';
 import '../services/user_service.dart';
+import '../theme/app_theme.dart';
 import 'dashboard.dart' show ProjectCard;
 
 class profilePage extends StatefulWidget {
@@ -20,7 +21,6 @@ class _profilePageState extends State<profilePage> {
   final AuthService _authService = AuthService();
   final ProjectService _projectService = ProjectService();
   final UserService _userService = UserService();
-  late final Stream<bool> _adminStream = _authService.isAdminStream();
 
   /// The small verification line in the header, tap to open the verify page.
   Widget _verificationLine(String status) {
@@ -89,9 +89,9 @@ class _profilePageState extends State<profilePage> {
 
               return Container(
                 width: double.infinity,
-                color: Colors.deepPurpleAccent,
-                padding: const EdgeInsets.all(16),
-                margin: const EdgeInsets.all(20),
+                decoration: AppTheme.slatePanel,
+                padding: const EdgeInsets.all(18),
+                margin: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                 child: Row(
                   children: [
                     UserAvatar(url: data['photoUrl'], name: name, radius: 32),
@@ -138,21 +138,33 @@ class _profilePageState extends State<profilePage> {
 
           // ---------- chips ----------
           Wrap(
-            spacing: 20,
+            spacing: 10,
             children: [
               ChoiceChip(
                 label: const Text("My campaigns"),
                 selected: selectedOptionProfile == "MyCampaign",
                 onSelected: (_) =>
                     setState(() => selectedOptionProfile = "MyCampaign"),
-                selectedColor: Colors.green,
+                showCheckmark: false,
+                labelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: selectedOptionProfile == "MyCampaign"
+                      ? Colors.white
+                      : AppTheme.navy,
+                ),
               ),
               ChoiceChip(
                 label: const Text("Backed campaigns"),
                 selected: selectedOptionProfile == "BackedCampaign",
                 onSelected: (_) =>
                     setState(() => selectedOptionProfile = "BackedCampaign"),
-                selectedColor: Colors.green,
+                showCheckmark: false,
+                labelStyle: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: selectedOptionProfile == "BackedCampaign"
+                      ? Colors.white
+                      : AppTheme.navy,
+                ),
               ),
             ],
           ),
@@ -194,9 +206,9 @@ class _profilePageState extends State<profilePage> {
                 }
 
                 return ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   itemCount: docs.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, __) => const SizedBox(height: 14),
                   itemBuilder: (context, i) => ProjectCard(
                     id: docs[i].id,
                     data: docs[i].data(),
@@ -206,31 +218,15 @@ class _profilePageState extends State<profilePage> {
             ),
           ),
 
-          // ---------- admin entry (only visible to admins) ----------
-          StreamBuilder<bool>(
-            stream: _adminStream,
-            builder: (context, snapshot) {
-              if (snapshot.data != true) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () => context.push('/admin'),
-                    icon: const Icon(Icons.admin_panel_settings),
-                    label: const Text('Admin panel'),
-                  ),
-                ),
-              );
-            },
-          ),
-
           // ---------- actions ----------
           Container(
             width: double.infinity,
-            color: Colors.deepPurpleAccent,
+            decoration: BoxDecoration(
+              color: AppTheme.card,
+              borderRadius: BorderRadius.circular(28),
+            ),
             padding: const EdgeInsets.symmetric(vertical: 4),
-            margin: const EdgeInsets.all(20),
+            margin: const EdgeInsets.all(16),
             child: Wrap(
               alignment: WrapAlignment.spaceEvenly,
               children: [

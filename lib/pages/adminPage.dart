@@ -7,20 +7,36 @@ import '../custom_widgets/project_images.dart';
 import '../services/auth_service.dart';
 import '../services/project_service.dart';
 import '../services/user_service.dart';
+import '../theme/app_theme.dart';
 
-/// Admin area: review milestone proofs and pause / resume funding.
-class adminPage extends StatelessWidget {
+/// The separate admin dashboard. Admins land here after login (the router
+/// sends them) and have their own navigation, apart from the user app.
+class adminPage extends StatefulWidget {
   const adminPage({super.key});
+
+  @override
+  State<adminPage> createState() => _adminPageState();
+}
+
+class _adminPageState extends State<adminPage> {
+  int _index = 0;
+  late final Stream<bool> _adminStream = AuthService().isAdminStream();
+
+  static const _titles = [
+    'Overview',
+    'Milestone reviews',
+    'Creator verification',
+    'Funding control',
+  ];
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<bool>(
-      stream: AuthService().isAdminStream(),
+      stream: _adminStream,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Admin')),
-            body: const Center(child: CircularProgressIndicator()),
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
@@ -28,34 +44,276 @@ class adminPage extends StatelessWidget {
         if (snapshot.data != true) {
           return Scaffold(
             appBar: AppBar(title: const Text('Admin')),
-            body: const Center(child: Text('You do not have admin access.')),
-          );
-        }
-
-        return DefaultTabController(
-          length: 3,
-          child: Scaffold(
-            appBar: AppBar(
-              title: const Text('Admin'),
-              bottom: const TabBar(
-                isScrollable: true,
-                tabs: [
-                  Tab(text: 'Milestone reviews'),
-                  Tab(text: 'Verification'),
-                  Tab(text: 'Funding control'),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('You do not have admin access.'),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    onPressed: () => AuthService().logout(),
+                    child: const Text('Log out'),
+                  ),
                 ],
               ),
             ),
-            body: const TabBarView(
+          );
+        }
+
+        final tabs = <Widget>[
+          _OverviewTab(onJump: (i) => setState(() => _index = i)),
+          const _ReviewsTab(),
+          const _VerificationTab(),
+          const _FundingTab(),
+        ];
+
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: AppTheme.card,
+            foregroundColor: Colors.white,
+            centerTitle: false,
+            titleSpacing: 20,
+            title: Row(
               children: [
-                _ReviewsTab(),
-                _VerificationTab(),
-                _FundingTab(),
+                const Icon(Icons.admin_panel_settings, size: 24),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Text(
+                    _titles[_index],
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ],
+            ),
+            actions: [
+              IconButton(
+                tooltip: 'Log out',
+                icon: const Icon(Icons.logout),
+                onPressed: () => AuthService().logout(),
+              ),
+            ],
+          ),
+          body: IndexedStack(index: _index, children: tabs),
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(32),
+                child: NavigationBar(
+                  selectedIndex: _index,
+                  onDestinationSelected: (i) => setState(() => _index = i),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.dashboard_outlined),
+                      selectedIcon: Icon(Icons.dashboard),
+                      label: 'Overview',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.fact_check_outlined),
+                      selectedIcon: Icon(Icons.fact_check),
+                      label: 'Reviews',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.verified_outlined),
+                      selectedIcon: Icon(Icons.verified),
+                      label: 'Creators',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.toggle_on_outlined),
+                      selectedIcon: Icon(Icons.toggle_on),
+                      label: 'Funding',
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+// ------------------------------------------------------------------
+// Overview: numbers at a glance, tap a card to jump to its section
+// ------------------------------------------------------------------
+
+class _OverviewTab extends StatelessWidget {
+  final void Function(int) onJump;
+  const _OverviewTab({required this.onJump});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const Text(
+          'Needs your attention',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _LiveCount(
+                stream: ProjectService().reviewProjectsStream(),
+                builder: (n) => _StatCard(
+                  icon: Icons.fact_check,
+                  value: '$n',
+                  label: 'Milestones to review',
+                  highlight: n > 0,
+                  onTap: () => onJump(1),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _LiveCount(
+                stream: UserService().pendingVerificationsStream(),
+                builder: (n) => _StatCard(
+                  icon: Icons.verified,
+                  value: '$n',
+                  label: 'Verification requests',
+                  highlight: n > 0,
+                  onTap: () => onJump(2),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        const Text(
+          'Platform',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+        ),
+        const SizedBox(height: 10),
+        StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: ProjectService().projectsStream(),
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Text('Error: ${snapshot.error}');
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final docs = snapshot.data!.docs;
+            var paused = 0;
+            double raised = 0;
+            for (final d in docs) {
+              final m = d.data();
+              if (m['fundingStatus'] == 'paused') paused++;
+              raised += (m['raised'] ?? 0).toDouble();
+            }
+
+            return Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.campaign,
+                        value: '${docs.length}',
+                        label: 'Campaigns',
+                        onTap: () => onJump(3),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.pause_circle,
+                        value: '$paused',
+                        label: 'Funding paused',
+                        onTap: () => onJump(3),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _StatCard(
+                  icon: Icons.payments,
+                  value: 'Rs ${raised.toStringAsFixed(0)}',
+                  label: 'Raised across all campaigns',
+                  wide: true,
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Shows the number of documents in a stream.
+class _LiveCount extends StatelessWidget {
+  final Stream<QuerySnapshot<Map<String, dynamic>>> stream;
+  final Widget Function(int count) builder;
+  const _LiveCount({required this.stream, required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: stream,
+      builder: (context, snapshot) =>
+          builder(snapshot.data?.docs.length ?? 0),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  final bool highlight;
+  final bool wide;
+  final VoidCallback? onTap;
+
+  const _StatCard({
+    required this.icon,
+    required this.value,
+    required this.label,
+    this.highlight = false,
+    this.wide = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = highlight ? AppTheme.card : Colors.white;
+    final fg = highlight ? Colors.white : AppTheme.navy;
+    final sub = highlight ? Colors.white70 : AppTheme.hint;
+
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: highlight ? Colors.white : AppTheme.greenDark),
+              const SizedBox(height: 10),
+              Text(
+                value,
+                style: TextStyle(
+                    fontSize: wide ? 28 : 30,
+                    fontWeight: FontWeight.w900,
+                    color: fg),
+              ),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(color: sub)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -155,8 +413,9 @@ class _ProjectReviews extends StatelessWidget {
       ),
     );
 
+    // (not disposed here: the dialog is still animating closed and would
+    // crash if its text field lost the controller)
     final note = noteController.text.trim();
-    noteController.dispose();
     if (confirmed != true) return;
 
     final error = await ProjectService().reviewMilestone(
@@ -400,8 +659,9 @@ class _VerificationTab extends StatelessWidget {
       ),
     );
 
+    // (not disposed here: the dialog is still animating closed and would
+    // crash if its text field lost the controller)
     final note = noteController.text.trim();
-    noteController.dispose();
     if (confirmed != true) return;
 
     final error = await UserService().setVerification(
