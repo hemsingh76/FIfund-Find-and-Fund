@@ -119,7 +119,8 @@ class _esewaPaymentPageState extends State<esewaPaymentPage> {
             padding: const EdgeInsets.all(8),
             child: const Text(
               'TEST MODE. No real money is used. Test login: eSewa ID '
-              '9806800001, password Nepal@123, token 123456.',
+              '9711111111, 9711111112, or 9711111113; password Test@123; '
+              'MPIN 1122; token 123456.',
               style: TextStyle(fontSize: 12),
             ),
           ),

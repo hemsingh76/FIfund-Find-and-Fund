@@ -52,7 +52,7 @@ class EsewaService {
   static const String formUrl =
       'https://rc-epay.esewa.com.np/api/epay/main/v2/form';
   static const String statusUrl =
-      'https://uat.esewa.com.np/api/epay/transaction/status/';
+      'https://rc.esewa.com.np/api/epay/transaction/status/';
 
   // eSewa redirects here when the payment ends. The app catches these
   // addresses inside the WebView before they load, so they never need to exist.

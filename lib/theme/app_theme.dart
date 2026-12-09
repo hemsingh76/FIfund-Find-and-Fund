@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// One place for the whole look of FiFund (taken from the Create Project
 /// prototype). Change a colour here and the entire app follows.
@@ -13,6 +14,7 @@ class AppTheme {
   static const Color navy = Color(0xFF1A1B4B);
   static const Color hint = Color(0xFF8A8CB5);
   static const Color navBar = Color(0xFFE8E6FA);
+  static const Color outline = Color(0xFFC5C7F0); // thin border on light things
 
   static const double pill = 28;
 
@@ -43,13 +45,15 @@ class AppTheme {
       canvasColor: page,
 
       appBarTheme: const AppBarTheme(
-        backgroundColor: appBar,
-        foregroundColor: navy,
+        backgroundColor: card,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
         titleTextStyle: TextStyle(
-          color: navy,
+          color: Colors.white,
           fontSize: 20,
           fontWeight: FontWeight.w800,
         ),
@@ -62,7 +66,7 @@ class AppTheme {
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: field,
+        fillColor: Colors.white,
         hintStyle: const TextStyle(color: hint),
         labelStyle: const TextStyle(color: navy, fontWeight: FontWeight.w600),
         floatingLabelStyle:
@@ -70,9 +74,9 @@ class AppTheme {
         prefixIconColor: hint,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        border: _border(field),
-        enabledBorder: _border(field),
-        disabledBorder: _border(field),
+        border: _border(outline, w: 1.2),
+        enabledBorder: _border(outline, w: 1.2),
+        disabledBorder: _border(outline, w: 1.2),
         focusedBorder: _border(green, w: 2),
         errorBorder: _border(Colors.red.shade400, w: 1.5),
         focusedErrorBorder: _border(Colors.red.shade400, w: 2),
@@ -120,10 +124,14 @@ class AppTheme {
       ),
 
       chipTheme: ChipThemeData(
-        backgroundColor: field,
+        backgroundColor: Colors.white,
         selectedColor: green,
         disabledColor: field,
-        side: BorderSide.none,
+        side: WidgetStateBorderSide.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide.none
+              : const BorderSide(color: outline, width: 1.2),
+        ),
         shape: const StadiumBorder(),
         labelStyle: const TextStyle(color: navy, fontWeight: FontWeight.w600),
         secondaryLabelStyle:
@@ -134,7 +142,9 @@ class AppTheme {
 
       cardTheme: CardThemeData(
         color: Colors.white,
-        elevation: 0,
+        elevation: 3,
+        shadowColor: navy.withValues(alpha: 0.18),
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),

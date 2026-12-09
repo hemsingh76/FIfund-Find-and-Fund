@@ -296,7 +296,6 @@ class _AddMilestoneSheetState extends State<_AddMilestoneSheet> {
               child: ElevatedButton(
                 onPressed: _loading ? null : _save,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
                 ),
                 child: _loading
@@ -449,7 +448,6 @@ class _SubmitProofSheetState extends State<_SubmitProofSheet> {
               child: ElevatedButton(
                 onPressed: _loading ? null : _submit,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
                 ),
                 child: _loading

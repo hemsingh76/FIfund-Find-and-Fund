@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../custom_widgets/empty_state.dart';
 import '../custom_widgets/project_images.dart';
 import '../services/auth_service.dart';
 import '../services/project_service.dart';
@@ -38,8 +39,9 @@ class myCampaignsPage extends StatelessWidget {
           });
 
           if (docs.isEmpty) {
-            return const Center(
-              child: Text("You haven't created any campaigns yet."),
+            return const EmptyState(
+              icon: Icons.campaign_outlined,
+              message: "You haven't created any campaigns yet.\nTap Create to start one!",
             );
           }
 

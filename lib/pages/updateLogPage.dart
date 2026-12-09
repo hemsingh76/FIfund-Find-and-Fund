@@ -181,7 +181,6 @@ class _PostUpdateSheetState extends State<_PostUpdateSheet> {
               child: ElevatedButton(
                 onPressed: _loading ? null : _post,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
                 ),
                 child: _loading

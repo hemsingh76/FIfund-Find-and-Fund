@@ -304,7 +304,6 @@ class _editProfilePageState extends State<editProfilePage> {
                     child: ElevatedButton(
                       onPressed: _saving ? null : _save,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
                       ),
                       child: _saving

@@ -190,7 +190,6 @@ class _verificationPageState extends State<verificationPage> {
           child: ElevatedButton(
             onPressed: _sending ? null : _send,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
               foregroundColor: Colors.white,
             ),
             child: _sending
